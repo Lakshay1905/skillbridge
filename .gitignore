@@ -1,11 +1,7 @@
-# macOS
 .DS_Store
 
-# Local secrets: your database password and JWT secret live here. Never commit this file.
-# Copy application.properties.example to application.properties and fill it in.
 skillbridge-api/src/main/resources/application.properties
 
-# Build output and editor files (also ignored inside each project)
 node_modules/
 dist/
 target/

@@ -38,7 +38,7 @@ async function submit() {
     await auth.register(name.value, email.value, password.value)
     router.push('/')
   } catch (e) {
-    if (isAxiosError(e) && e.response?.status === 409) errors.email = getErrorMessage(e) // email already registered
+    if (isAxiosError(e) && e.response?.status === 409) errors.email = getErrorMessage(e)
     else if (!fromServer(e, ['name', 'email', 'password'])) error.value = getErrorMessage(e)
   } finally {
     loading.value = false
