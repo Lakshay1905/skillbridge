@@ -51,6 +51,9 @@ async function submit() {
       <FormField label="Password" for-id="password" :error="errors.password">
         <Password v-model="password" input-id="password" :feedback="false" toggle-mask :invalid="!!errors.password" fluid />
       </FormField>
+      <p class="mt-0 mb-4 text-right text-sm">
+        <RouterLink to="/forgot-password" class="text-primary">Forgot password?</RouterLink>
+      </p>
       <Button type="submit" label="Log in" icon="pi pi-sign-in" :loading="loading" fluid />
     </form>
     <p class="mt-4 mb-0 text-center text-surface-600">

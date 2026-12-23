@@ -1,54 +1,48 @@
-import { createRouter, createWebHistory } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
-import LoginView from "@/views/LoginView.vue";
-import RegisterView from "@/views/RegisterView.vue";
-import DashboardView from "@/views/DashboardView.vue";
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import LoginView from '@/views/LoginView.vue'
+import RegisterView from '@/views/RegisterView.vue'
+import ForgotPasswordView from '@/views/ForgotPasswordView.vue'
+import ResetPasswordView from '@/views/ResetPasswordView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import ProfileView from '@/views/ProfileView.vue'
+import PublicProfileView from '@/views/PublicProfileView.vue'
 
-declare module "vue-router" {
+declare module 'vue-router' {
   interface RouteMeta {
-    requiresAuth?: boolean;
-    guestOnly?: boolean;
+    requiresAuth?: boolean
+    guestOnly?: boolean
   }
 }
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    {
-      path: "/login",
-      name: "login",
-      component: LoginView,
-      meta: { guestOnly: true },
-    },
-    {
-      path: "/register",
-      name: "register",
-      component: RegisterView,
-      meta: { guestOnly: true },
-    },
-    {
-      path: "/",
-      name: "dashboard",
-      component: DashboardView,
-      meta: { requiresAuth: true },
-    },
-    { path: "/:pathMatch(.*)*", redirect: "/" },
+    { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
+    { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
+    { path: '/forgot-password', name: 'forgot-password', component: ForgotPasswordView, meta: { guestOnly: true } },
+    { path: '/reset-password', name: 'reset-password', component: ResetPasswordView },
+    { path: '/', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
+    { path: '/profile', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
+    { path: '/users/:id', name: 'user-profile', component: PublicProfileView, meta: { requiresAuth: true } },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior() {
-    return { top: 0 };
+  scrollBehavior(to) {
+    if (to.hash) return { el: to.hash, top: 80 }
+    return { top: 0 }
   },
-});
+})
 
 router.beforeEach(async (to) => {
-  const auth = useAuthStore();
-  await auth.loadUser();
+  const auth = useAuthStore()
+  await auth.loadUser()
 
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
-    return { name: "login", query: { redirect: to.fullPath } };
+    return { name: 'login', query: { redirect: to.fullPath } }
   }
   if (to.meta.guestOnly && auth.isLoggedIn) {
-    return { name: "dashboard" };
+    return { name: 'dashboard' }
   }
-});
+})
 
-export default router;
+export default router

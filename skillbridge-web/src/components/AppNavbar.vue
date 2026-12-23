@@ -1,48 +1,47 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import Button from "primevue/button";
-import Menu from "primevue/menu";
-import UserAvatar from "@/components/UserAvatar.vue";
-import { useAuthStore } from "@/stores/auth";
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import Button from 'primevue/button'
+import Menu from 'primevue/menu'
+import UserAvatar from '@/components/UserAvatar.vue'
+import { useAuthStore } from '@/stores/auth'
 
-const auth = useAuthStore();
-const router = useRouter();
-const route = useRoute();
+const auth = useAuthStore()
+const router = useRouter()
+const route = useRoute()
 
-const menuOpen = ref(false);
+const menuOpen = ref(false)
 
 watch(
   () => route.fullPath,
   () => {
-    menuOpen.value = false;
+    menuOpen.value = false
   },
-);
+)
 
-const links = [{ label: "Dashboard", to: "/", icon: "pi-home" }];
+const links = [
+  { label: 'Dashboard', to: '/', icon: 'pi-home' },
+]
 
 function logout() {
-  auth.logout();
-  router.push({ name: "login" });
+  auth.logout()
+  router.push({ name: 'login' })
 }
 
-const userMenu = ref();
+const userMenu = ref()
 const userMenuItems = [
-  { label: "Logout", icon: "pi pi-sign-out", command: logout },
-];
+  { label: 'My Profile', icon: 'pi pi-user', command: () => router.push('/profile') },
+  { label: 'Change password', icon: 'pi pi-key', command: () => router.push({ path: '/profile', hash: '#change-password' }) },
+  { separator: true },
+  { label: 'Logout', icon: 'pi pi-sign-out', command: logout },
+]
 </script>
 
 <template>
-  <header
-    class="sticky top-0 z-40 border-b border-surface-200 bg-surface-0 shadow-sm"
-  >
+  <header class="sticky top-0 z-40 border-b border-surface-200 bg-surface-0 shadow-sm">
     <nav class="mx-auto max-w-5xl px-4 py-3">
       <div class="flex items-center gap-4">
-        <RouterLink
-          to="/"
-          class="text-xl font-bold text-primary no-underline hover:no-underline"
-          >SkillBridge</RouterLink
-        >
+        <RouterLink to="/" class="text-xl font-bold text-primary no-underline hover:no-underline">SkillBridge</RouterLink>
 
         <div class="hidden items-center gap-1 lg:flex">
           <RouterLink
@@ -86,10 +85,7 @@ const userMenuItems = [
         </div>
       </div>
 
-      <div
-        v-if="menuOpen"
-        class="mt-3 flex flex-col gap-1 border-t border-surface-200 pt-3 lg:hidden"
-      >
+      <div v-if="menuOpen" class="mt-3 flex flex-col gap-1 border-t border-surface-200 pt-3 lg:hidden">
         <RouterLink
           v-for="link in links"
           :key="link.to"
