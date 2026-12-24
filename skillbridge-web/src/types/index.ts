@@ -47,9 +47,25 @@ export interface PublicProfile {
   wanted: UserSkill[]
 }
 
+export interface MatchSkill {
+  id: number
+  name: string
+  level: ProficiencyLevel | null
+}
+
 export interface MessageResponse {
   message: string
   resetPath: string | null
+}
+
+export interface Match {
+  userId: number
+  name: string
+  city: string | null
+  bio: string | null
+  score: number
+  theyCanTeachMe: MatchSkill[]
+  iCanTeachThem: MatchSkill[]
 }
 
 export interface UserSummary {

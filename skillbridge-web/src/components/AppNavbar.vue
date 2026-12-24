@@ -21,6 +21,7 @@ watch(
 
 const links = [
   { label: 'Dashboard', to: '/', icon: 'pi-home' },
+  { label: 'Discover', to: '/discover', icon: 'pi-search' },
 ]
 
 function logout() {
