@@ -7,6 +7,8 @@ import ResetPasswordView from '@/views/ResetPasswordView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import DiscoverView from '@/views/DiscoverView.vue'
+import RequestsView from '@/views/RequestsView.vue'
+import ExchangesView from '@/views/ExchangesView.vue'
 import PublicProfileView from '@/views/PublicProfileView.vue'
 
 declare module 'vue-router' {
@@ -26,6 +28,8 @@ const router = createRouter({
     { path: '/', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/profile', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
     { path: '/discover', name: 'discover', component: DiscoverView, meta: { requiresAuth: true } },
+    { path: '/requests', name: 'requests', component: RequestsView, meta: { requiresAuth: true } },
+    { path: '/exchanges', name: 'exchanges', component: ExchangesView, meta: { requiresAuth: true } },
     { path: '/users/:id', name: 'user-profile', component: PublicProfileView, meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

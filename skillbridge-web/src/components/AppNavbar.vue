@@ -1,27 +1,38 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Badge from 'primevue/badge'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useRequestsStore } from '@/stores/requests'
 
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
+const requests = useRequestsStore()
 
 const menuOpen = ref(false)
 
+const pending = computed(() => requests.pendingCount)
 watch(
   () => route.fullPath,
-  () => {
+  async () => {
     menuOpen.value = false
+    try {
+      await requests.loadInbox()
+    } catch {
+    }
   },
+  { immediate: true },
 )
 
 const links = [
   { label: 'Dashboard', to: '/', icon: 'pi-home' },
   { label: 'Discover', to: '/discover', icon: 'pi-search' },
+  { label: 'Requests', to: '/requests', icon: 'pi-inbox' },
+  { label: 'My Exchanges', to: '/exchanges', icon: 'pi-arrow-right-arrow-left' },
 ]
 
 function logout() {
@@ -54,6 +65,7 @@ const userMenuItems = [
           >
             <i :class="['pi', link.icon]" />
             {{ link.label }}
+            <Badge v-if="link.to === '/requests' && pending > 0" :value="pending" severity="danger" />
           </RouterLink>
         </div>
 
@@ -82,6 +94,7 @@ const userMenuItems = [
               :aria-expanded="menuOpen"
               @click="menuOpen = !menuOpen"
             />
+            <Badge v-if="pending > 0 && !menuOpen" :value="pending" severity="danger" class="ml-1" />
           </span>
         </div>
       </div>
@@ -96,6 +109,7 @@ const userMenuItems = [
         >
           <i :class="['pi', link.icon]" />
           {{ link.label }}
+          <Badge v-if="link.to === '/requests' && pending > 0" :value="pending" severity="danger" />
         </RouterLink>
       </div>
     </nav>
