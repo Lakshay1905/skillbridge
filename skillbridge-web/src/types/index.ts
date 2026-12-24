@@ -47,6 +47,8 @@ export interface PublicProfile {
   wanted: UserSkill[]
 }
 
+export type MatchRelation = 'NONE' | 'REQUEST_SENT' | 'REQUEST_RECEIVED'
+
 export interface MatchSkill {
   id: number
   name: string
@@ -64,6 +66,7 @@ export interface Match {
   city: string | null
   bio: string | null
   score: number
+  relation: MatchRelation
   theyCanTeachMe: MatchSkill[]
   iCanTeachThem: MatchSkill[]
 }
@@ -72,5 +75,27 @@ export interface UserSummary {
   id: number
   name: string
   city: string | null
+}
+
+export interface ExchangeRequest {
+  id: number
+  sender: UserSummary
+  receiver: UserSummary
+  offeredSkill: Skill
+  wantedSkill: Skill
+  message: string | null
+  status: Status
+  createdAt: string
+  exchangeId: number | null
+}
+
+export interface ExchangeSummary {
+  id: number
+  status: Status
+  startDate: string
+  endDate: string | null
+  partner: UserSummary
+  iTeach: Skill
+  iLearn: Skill
 }
 

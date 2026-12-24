@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router'
 import type { Match } from '@/types'
 
 const props = defineProps<{ match: Match }>()
+const emit = defineEmits<{ request: [match: Match] }>()
 const router = useRouter()
 
 function viewProfile() {
@@ -54,7 +55,17 @@ function viewProfile() {
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
+        <Button v-if="match.relation === 'NONE'" label="Request exchange" icon="pi pi-send" size="small" @click="emit('request', match)" />
+        <Button
+          v-else-if="match.relation === 'REQUEST_RECEIVED'"
+          label="Review request"
+          icon="pi pi-inbox"
+          size="small"
+          @click="router.push('/requests')"
+        />
         <Button label="View profile" icon="pi pi-user" severity="secondary" size="small" @click="viewProfile" />
+        <Tag v-if="match.relation === 'REQUEST_SENT'" value="Request sent" severity="info" />
+        <Tag v-else-if="match.relation === 'REQUEST_RECEIVED'" value="Sent you a request" severity="warn" />
       </div>
     </template>
   </Card>

@@ -6,9 +6,11 @@ import Button from 'primevue/button'
 import EmptyState from '@/components/EmptyState.vue'
 import PageTitle from '@/components/PageTitle.vue'
 import MatchCard from '@/components/MatchCard.vue'
+import RequestExchangeDialog from '@/components/RequestExchangeDialog.vue'
 import { useSkillsStore } from '@/stores/skills'
 import { useMatchesStore } from '@/stores/matches'
 import { useNotify } from '@/composables/useNotify'
+import type { Match } from '@/types'
 
 const skills = useSkillsStore()
 const matchesStore = useMatchesStore()
@@ -16,6 +18,22 @@ const notify = useNotify()
 
 const ready = computed(() => skills.offered.length > 0 && skills.wanted.length > 0)
 const loaded = ref(false)
+
+const showRequest = ref(false)
+const selected = ref<Match | null>(null)
+
+function openRequest(match: Match) {
+  selected.value = match
+  showRequest.value = true
+}
+
+async function reload() {
+  try {
+    await matchesStore.load()
+  } catch (e) {
+    notify.error(e)
+  }
+}
 
 const SCORE_OPTIONS = [
   { label: 'Any match', value: 0 },
@@ -149,8 +167,9 @@ onMounted(async () => {
         <Button label="Clear filters" icon="pi pi-filter-slash" severity="secondary" size="small" @click="clearFilters" />
       </EmptyState>
       <div v-else class="grid gap-6 md:grid-cols-2">
-        <MatchCard v-for="m in shown" :key="m.userId" :match="m" />
+        <MatchCard v-for="m in shown" :key="m.userId" :match="m" @request="openRequest" />
       </div>
     </template>
+    <RequestExchangeDialog v-model:visible="showRequest" :match="selected" @sent="reload" />
   </template>
 </template>
