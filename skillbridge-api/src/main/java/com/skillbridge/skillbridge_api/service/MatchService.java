@@ -5,8 +5,13 @@ import com.skillbridge.skillbridge_api.dto.MatchSkillResponse;
 import com.skillbridge.skillbridge_api.entity.Skill;
 import com.skillbridge.skillbridge_api.entity.User;
 import com.skillbridge.skillbridge_api.entity.UserSkill;
+import com.skillbridge.skillbridge_api.enums.ExchangeStatus;
+import com.skillbridge.skillbridge_api.enums.MatchRelation;
 import com.skillbridge.skillbridge_api.enums.ProficiencyLevel;
+import com.skillbridge.skillbridge_api.enums.RequestStatus;
 import com.skillbridge.skillbridge_api.enums.SkillType;
+import com.skillbridge.skillbridge_api.repository.ExchangeRepository;
+import com.skillbridge.skillbridge_api.repository.ExchangeRequestRepository;
 import com.skillbridge.skillbridge_api.repository.UserRepository;
 import com.skillbridge.skillbridge_api.repository.UserSkillRepository;
 import org.springframework.stereotype.Service;
@@ -22,10 +27,16 @@ public class MatchService {
 
     private final UserRepository userRepository;
     private final UserSkillRepository userSkillRepository;
+    private final ExchangeRequestRepository requestRepository;
+    private final ExchangeRepository exchangeRepository;
 
-    public MatchService(UserRepository userRepository, UserSkillRepository userSkillRepository) {
+    public MatchService(UserRepository userRepository, UserSkillRepository userSkillRepository,
+                        ExchangeRequestRepository requestRepository,
+                        ExchangeRepository exchangeRepository) {
         this.userRepository = userRepository;
         this.userSkillRepository = userSkillRepository;
+        this.requestRepository = requestRepository;
+        this.exchangeRepository = exchangeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -44,12 +55,15 @@ public class MatchService {
         List<User> candidates = userRepository.findMatchCandidates(
                 meId, SkillType.OFFERED, SkillType.WANTED, myWanted, myOffered);
 
+        Set<Long> hidden = counterparts(exchangeRepository.findPairsByStatusInvolving(ExchangeStatus.ACTIVE, meId), meId);
+        candidates = candidates.stream().filter(u -> !hidden.contains(u.getId())).toList();
         if (candidates.isEmpty()) return List.of();
 
         List<Long> ids = candidates.stream().map(User::getId).toList();
 
         Map<Long, List<UserSkill>> skillsByUser = userSkillRepository.findByUserIdInWithSkill(ids).stream()
                 .collect(Collectors.groupingBy(us -> us.getUser().getId()));
+        Map<Long, MatchRelation> relations = relations(meId);
 
         List<MatchResponse> result = new ArrayList<>();
         for (User candidate : candidates) {
@@ -69,6 +83,7 @@ public class MatchService {
             result.add(new MatchResponse(
                     candidate.getId(), candidate.getName(), candidate.getCity(), candidate.getBio(),
                     score,
+                    relations.getOrDefault(candidate.getId(), MatchRelation.NONE),
                     intersect(myWanted, theirOffered, theirSkillById, theirLevel),
                     intersect(theirWanted, myOffered, mySkillById, myLevel)));
         }
@@ -77,6 +92,27 @@ public class MatchService {
                 .thenComparing(MatchResponse::name)
                 .thenComparing(MatchResponse::userId));
         return result.size() > MAX_RESULTS ? result.subList(0, MAX_RESULTS) : result;
+    }
+
+    private Map<Long, MatchRelation> relations(Long meId) {
+        Map<Long, MatchRelation> map = new HashMap<>();
+        for (Object[] row : requestRepository.findPairsByStatusInvolving(RequestStatus.PENDING, meId)) {
+            Long sender = (Long) row[0];
+            Long receiver = (Long) row[1];
+            if (sender.equals(meId)) map.put(receiver, MatchRelation.REQUEST_SENT);
+            else map.putIfAbsent(sender, MatchRelation.REQUEST_RECEIVED);
+        }
+        return map;
+    }
+
+    private Set<Long> counterparts(List<Object[]> pairs, Long meId) {
+        Set<Long> others = new HashSet<>();
+        for (Object[] row : pairs) {
+            Long sender = (Long) row[0];
+            Long receiver = (Long) row[1];
+            others.add(sender.equals(meId) ? receiver : sender);
+        }
+        return others;
     }
 
     private List<MatchSkillResponse> intersect(Set<Long> a, Set<Long> b, Map<Long, Skill> skillById,
