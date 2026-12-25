@@ -13,15 +13,17 @@ public record ExchangeSummaryResponse(
         LocalDate endDate,
         UserSummary partner,
         SkillResponse iTeach,
-        SkillResponse iLearn) {
+        SkillResponse iLearn,
+        ProgressResponse progress) {
 
-    public static ExchangeSummaryResponse from(Exchange e, Long meId) {
+    public static ExchangeSummaryResponse from(Exchange e, Long meId, ProgressResponse progress) {
         ExchangeRequest r = e.getRequest();
         boolean iAmSender = r.getSender().getId().equals(meId);
         return new ExchangeSummaryResponse(
                 e.getId(), e.getStatus(), e.getStartDate(), e.getEndDate(),
                 UserSummary.from(iAmSender ? r.getReceiver() : r.getSender()),
                 SkillResponse.from(iAmSender ? r.getOfferedSkill() : r.getWantedSkill()),
-                SkillResponse.from(iAmSender ? r.getWantedSkill() : r.getOfferedSkill()));
+                SkillResponse.from(iAmSender ? r.getWantedSkill() : r.getOfferedSkill()),
+                progress);
     }
 }

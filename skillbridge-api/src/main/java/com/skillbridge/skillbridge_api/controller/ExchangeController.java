@@ -1,5 +1,6 @@
 package com.skillbridge.skillbridge_api.controller;
 
+import com.skillbridge.skillbridge_api.dto.ExchangeDetailResponse;
 import com.skillbridge.skillbridge_api.dto.ExchangeSummaryResponse;
 import com.skillbridge.skillbridge_api.service.ExchangeService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,4 +23,8 @@ public class ExchangeController {
         return exchangeService.listMine(userId);
     }
 
+    @GetMapping("/{id}")
+    public ExchangeDetailResponse detail(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return exchangeService.getDetail(userId, id);
+    }
 }
