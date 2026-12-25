@@ -9,6 +9,7 @@ import ProfileView from '@/views/ProfileView.vue'
 import DiscoverView from '@/views/DiscoverView.vue'
 import RequestsView from '@/views/RequestsView.vue'
 import ExchangesView from '@/views/ExchangesView.vue'
+import ExchangeDetailView from '@/views/ExchangeDetailView.vue'
 import PublicProfileView from '@/views/PublicProfileView.vue'
 
 declare module 'vue-router' {
@@ -30,6 +31,7 @@ const router = createRouter({
     { path: '/discover', name: 'discover', component: DiscoverView, meta: { requiresAuth: true } },
     { path: '/requests', name: 'requests', component: RequestsView, meta: { requiresAuth: true } },
     { path: '/exchanges', name: 'exchanges', component: ExchangesView, meta: { requiresAuth: true } },
+    { path: '/exchanges/:id', name: 'exchange-detail', component: ExchangeDetailView, meta: { requiresAuth: true } },
     { path: '/users/:id', name: 'user-profile', component: PublicProfileView, meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

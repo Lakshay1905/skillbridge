@@ -60,11 +60,11 @@ const iLearn = () => (inbox() ? props.request.offeredSkill : props.request.wante
           />
           <Button
             v-else-if="request.status === 'ACCEPTED' && request.exchangeId"
-            label="My Exchanges"
+            label="Open exchange"
             icon="pi pi-arrow-right"
             severity="secondary"
             size="small"
-            @click="router.push('/exchanges')"
+            @click="router.push(`/exchanges/${request.exchangeId}`)"
           />
         </div>
       </div>
