@@ -89,6 +89,13 @@ export interface ExchangeRequest {
   exchangeId: number | null
 }
 
+export interface Progress {
+  goalsDone: number
+  goalsTotal: number
+  sessionsDone: number
+  sessionsTotal: number
+}
+
 export interface ExchangeSummary {
   id: number
   status: Status
@@ -97,5 +104,32 @@ export interface ExchangeSummary {
   partner: UserSummary
   iTeach: Skill
   iLearn: Skill
+  progress: Progress
+}
+
+export interface Goal {
+  id: number
+  title: string
+  description: string | null
+  targetDate: string | null
+  status: Status
+  owner: UserSummary
+}
+
+export interface SessionItem {
+  id: number
+  topic: string
+  description: string | null
+  scheduledAt: string
+  durationMinutes: number
+  meetingLink: string | null
+  status: Status
+  skill: Skill | null
+  teacher: UserSummary | null
+}
+
+export interface ExchangeDetail extends ExchangeSummary {
+  goals: Goal[]
+  sessions: SessionItem[]
 }
 
