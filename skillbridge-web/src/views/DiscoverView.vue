@@ -43,12 +43,13 @@ const SCORE_OPTIONS = [
 ]
 const SORT_OPTIONS = [
   { label: 'Best match', value: 'score' },
+  { label: 'Highest rated', value: 'rating' },
   { label: 'Name A to Z', value: 'name' },
 ]
 const skillFilter = ref<number | null>(null)
 const cityFilter = ref<string | null>(null)
 const minScore = ref(0)
-const sortBy = ref<'score' | 'name'>('score')
+const sortBy = ref<'score' | 'rating' | 'name'>('score')
 
 const skillOptions = computed(() => {
   const byId = new Map<number, string>()
@@ -66,6 +67,7 @@ const shown = computed(() => {
       (cityFilter.value === null || m.city === cityFilter.value) &&
       (skillFilter.value === null || m.theyCanTeachMe.some((s) => s.id === skillFilter.value)),
   )
+  if (sortBy.value === 'rating') list.sort((a, b) => b.averageRating - a.averageRating || b.score - a.score)
   if (sortBy.value === 'name') list.sort((a, b) => a.name.localeCompare(b.name))
   return list
 })

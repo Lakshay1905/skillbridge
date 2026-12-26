@@ -30,6 +30,9 @@ function viewProfile() {
     </template>
     <template #subtitle>
       {{ match.city ?? 'Location not set' }}
+      <template v-if="match.reviewCount > 0">
+        · {{ match.averageRating.toFixed(1) }} / 5 ({{ match.reviewCount }})
+      </template>
     </template>
     <template #content>
       <ProgressBar :value="match.score" :show-value="false" class="mb-4" style="height: 0.5rem" />
