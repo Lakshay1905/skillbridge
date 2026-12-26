@@ -4,7 +4,9 @@ import com.skillbridge.skillbridge_api.dto.ChangePasswordRequest;
 import com.skillbridge.skillbridge_api.dto.MessageResponse;
 import com.skillbridge.skillbridge_api.dto.PublicProfileResponse;
 import com.skillbridge.skillbridge_api.dto.UpdateProfileRequest;
+import com.skillbridge.skillbridge_api.dto.ReviewResponse;
 import com.skillbridge.skillbridge_api.dto.UserResponse;
+import com.skillbridge.skillbridge_api.service.ReviewService;
 import com.skillbridge.skillbridge_api.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,9 +19,11 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final ReviewService reviewService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, ReviewService reviewService) {
         this.userService = userService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/me")
@@ -43,4 +47,8 @@ public class UserController {
         return userService.getPublicProfile(id);
     }
 
+    @GetMapping("/{id}/reviews")
+    public List<ReviewResponse> reviews(@PathVariable Long id) {
+        return reviewService.listForUser(id);
+    }
 }
