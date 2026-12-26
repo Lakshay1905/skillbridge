@@ -10,6 +10,8 @@ public record MatchResponse(
         String city,
         String bio,
         int score,
+        double averageRating,
+        long reviewCount,
         MatchRelation relation,
         List<MatchSkillResponse> theyCanTeachMe,
         List<MatchSkillResponse> iCanTeachThem) {

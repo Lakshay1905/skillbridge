@@ -12,6 +12,7 @@ import com.skillbridge.skillbridge_api.enums.RequestStatus;
 import com.skillbridge.skillbridge_api.enums.SkillType;
 import com.skillbridge.skillbridge_api.repository.ExchangeRepository;
 import com.skillbridge.skillbridge_api.repository.ExchangeRequestRepository;
+import com.skillbridge.skillbridge_api.repository.ReviewRepository;
 import com.skillbridge.skillbridge_api.repository.UserRepository;
 import com.skillbridge.skillbridge_api.repository.UserSkillRepository;
 import org.springframework.stereotype.Service;
@@ -27,14 +28,16 @@ public class MatchService {
 
     private final UserRepository userRepository;
     private final UserSkillRepository userSkillRepository;
+    private final ReviewRepository reviewRepository;
     private final ExchangeRequestRepository requestRepository;
     private final ExchangeRepository exchangeRepository;
 
     public MatchService(UserRepository userRepository, UserSkillRepository userSkillRepository,
-                        ExchangeRequestRepository requestRepository,
+                        ReviewRepository reviewRepository, ExchangeRequestRepository requestRepository,
                         ExchangeRepository exchangeRepository) {
         this.userRepository = userRepository;
         this.userSkillRepository = userSkillRepository;
+        this.reviewRepository = reviewRepository;
         this.requestRepository = requestRepository;
         this.exchangeRepository = exchangeRepository;
     }
@@ -63,6 +66,10 @@ public class MatchService {
 
         Map<Long, List<UserSkill>> skillsByUser = userSkillRepository.findByUserIdInWithSkill(ids).stream()
                 .collect(Collectors.groupingBy(us -> us.getUser().getId()));
+        Map<Long, double[]> ratings = new HashMap<>();
+        for (Object[] row : reviewRepository.ratingSummaries(ids)) {
+            ratings.put((Long) row[0], new double[]{((Number) row[1]).doubleValue(), ((Number) row[2]).doubleValue()});
+        }
         Map<Long, MatchRelation> relations = relations(meId);
 
         List<MatchResponse> result = new ArrayList<>();
@@ -79,16 +86,20 @@ public class MatchService {
             }
 
             int score = MatchScorer.score(myOffered, myWanted, theirOffered, theirWanted);
+            double[] rating = ratings.getOrDefault(candidate.getId(), new double[]{0, 0});
 
             result.add(new MatchResponse(
                     candidate.getId(), candidate.getName(), candidate.getCity(), candidate.getBio(),
                     score,
+                    Math.round(rating[0] * 10) / 10.0,
+                    (long) rating[1],
                     relations.getOrDefault(candidate.getId(), MatchRelation.NONE),
                     intersect(myWanted, theirOffered, theirSkillById, theirLevel),
                     intersect(theirWanted, myOffered, mySkillById, myLevel)));
         }
 
         result.sort(Comparator.comparingInt(MatchResponse::score).reversed()
+                .thenComparing(Comparator.comparingDouble(MatchResponse::averageRating).reversed())
                 .thenComparing(MatchResponse::name)
                 .thenComparing(MatchResponse::userId));
         return result.size() > MAX_RESULTS ? result.subList(0, MAX_RESULTS) : result;

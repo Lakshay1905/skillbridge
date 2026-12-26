@@ -8,6 +8,7 @@ import com.skillbridge.skillbridge_api.dto.UserSkillResponse;
 import com.skillbridge.skillbridge_api.entity.User;
 import com.skillbridge.skillbridge_api.enums.SkillType;
 import com.skillbridge.skillbridge_api.exception.ApiException;
+import com.skillbridge.skillbridge_api.repository.ReviewRepository;
 import com.skillbridge.skillbridge_api.repository.UserRepository;
 import com.skillbridge.skillbridge_api.repository.UserSkillRepository;
 import org.springframework.http.HttpStatus;
@@ -22,14 +23,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final UserSkillRepository userSkillRepository;
+    private final ReviewRepository reviewRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository, UserSkillRepository userSkillRepository,
-                       
+                       ReviewRepository reviewRepository,
                        PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.userSkillRepository = userSkillRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     @Transactional
@@ -66,8 +69,10 @@ public class UserService {
         List<UserSkillResponse> offered = skills.stream().filter(s -> s.type() == SkillType.OFFERED).toList();
         List<UserSkillResponse> wanted = skills.stream().filter(s -> s.type() == SkillType.WANTED).toList();
 
+        Double avg = reviewRepository.averageRatingForUser(id);
+        double rounded = avg == null ? 0 : Math.round(avg * 10) / 10.0;
         return new PublicProfileResponse(user.getId(), user.getName(), user.getCity(), user.getBio(),
-                offered, wanted);
+                offered, wanted, rounded, reviewRepository.countByRevieweeId(id));
     }
 
     private User findUser(Long id) {

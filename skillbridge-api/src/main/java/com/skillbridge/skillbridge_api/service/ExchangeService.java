@@ -3,12 +3,17 @@ package com.skillbridge.skillbridge_api.service;
 import com.skillbridge.skillbridge_api.dto.*;
 import com.skillbridge.skillbridge_api.entity.Exchange;
 import com.skillbridge.skillbridge_api.entity.ExchangeRequest;
+import com.skillbridge.skillbridge_api.enums.ExchangeStatus;
+import com.skillbridge.skillbridge_api.exception.ApiException;
 import com.skillbridge.skillbridge_api.repository.ExchangeRepository;
 import com.skillbridge.skillbridge_api.repository.LearningGoalRepository;
+import com.skillbridge.skillbridge_api.repository.ReviewRepository;
 import com.skillbridge.skillbridge_api.repository.SessionRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -20,15 +25,17 @@ public class ExchangeService {
     private final ProgressService progressService;
     private final LearningGoalRepository goalRepository;
     private final SessionRepository sessionRepository;
+    private final ReviewRepository reviewRepository;
 
     public ExchangeService(ExchangeRepository exchangeRepository, ExchangeAccessService access,
                            ProgressService progressService, LearningGoalRepository goalRepository,
-                           SessionRepository sessionRepository) {
+                           SessionRepository sessionRepository, ReviewRepository reviewRepository) {
         this.exchangeRepository = exchangeRepository;
         this.access = access;
         this.progressService = progressService;
         this.goalRepository = goalRepository;
         this.sessionRepository = sessionRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     @Transactional(readOnly = true)
@@ -59,7 +66,18 @@ public class ExchangeService {
                 SkillResponse.from(iAmSender ? r.getOfferedSkill() : r.getWantedSkill()),
                 SkillResponse.from(iAmSender ? r.getWantedSkill() : r.getOfferedSkill()),
                 progressService.forExchange(exchangeId),
-                goals, sessions);
+                goals, sessions,
+                reviewRepository.findByExchangeIdWithUsers(exchangeId).stream().map(ReviewResponse::from).toList());
     }
 
+    @Transactional
+    public ExchangeDetailResponse complete(Long meId, Long exchangeId) {
+        Exchange exchange = access.requireParticipant(meId, exchangeId);
+        if (exchange.getStatus() == ExchangeStatus.COMPLETED) {
+            throw new ApiException(HttpStatus.CONFLICT, "This exchange is already completed");
+        }
+        exchange.setStatus(ExchangeStatus.COMPLETED);
+        exchange.setEndDate(LocalDate.now());
+        return getDetail(meId, exchangeId);
+    }
 }

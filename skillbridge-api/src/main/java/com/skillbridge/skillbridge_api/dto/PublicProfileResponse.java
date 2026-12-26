@@ -8,5 +8,7 @@ public record PublicProfileResponse(
         String city,
         String bio,
         List<UserSkillResponse> offered,
-        List<UserSkillResponse> wanted) {
+        List<UserSkillResponse> wanted,
+        double averageRating,
+        long reviewCount) {
 }

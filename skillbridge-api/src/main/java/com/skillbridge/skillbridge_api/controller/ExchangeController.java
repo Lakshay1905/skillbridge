@@ -23,6 +23,11 @@ public class ExchangeController {
         return exchangeService.listMine(userId);
     }
 
+    @PutMapping("/{id}/complete")
+    public ExchangeDetailResponse complete(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return exchangeService.complete(userId, id);
+    }
+
     @GetMapping("/{id}")
     public ExchangeDetailResponse detail(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
         return exchangeService.getDetail(userId, id);

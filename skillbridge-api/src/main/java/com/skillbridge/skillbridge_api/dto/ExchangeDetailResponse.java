@@ -15,5 +15,6 @@ public record ExchangeDetailResponse(
         SkillResponse iLearn,
         ProgressResponse progress,
         List<GoalResponse> goals,
-        List<SessionResponse> sessions) {
+        List<SessionResponse> sessions,
+        List<ReviewResponse> reviews) {
 }
