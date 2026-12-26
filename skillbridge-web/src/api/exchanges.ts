@@ -1,5 +1,5 @@
 import { http } from './http'
-import type { ExchangeDetail, ExchangeSummary, Goal, SessionItem } from '@/types'
+import type { ExchangeDetail, ExchangeSummary, Goal, Review, SessionItem, UpcomingSession } from '@/types'
 
 export interface GoalPayload {
   title: string
@@ -20,6 +20,13 @@ export interface SessionPayload {
 export const exchangesApi = {
   list: () => http.get<ExchangeSummary[]>('/exchanges').then((r) => r.data),
   get: (id: number) => http.get<ExchangeDetail>(`/exchanges/${id}`).then((r) => r.data),
+
+  complete: (id: number) => http.put<ExchangeDetail>(`/exchanges/${id}/complete`).then((r) => r.data),
+  addReview: (exchangeId: number, data: { rating: number; feedback: string }) =>
+    http.post<Review>(`/exchanges/${exchangeId}/reviews`, data).then((r) => r.data),
+
+  upcomingSessions: (after: string) =>
+    http.get<UpcomingSession[]>('/sessions/upcoming', { params: { after } }).then((r) => r.data),
 
   addGoal: (exchangeId: number, data: GoalPayload) =>
     http.post<Goal>(`/exchanges/${exchangeId}/goals`, data).then((r) => r.data),

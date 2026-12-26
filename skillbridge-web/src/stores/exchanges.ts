@@ -20,6 +20,14 @@ export const useExchangesStore = defineStore('exchanges', () => {
     if (current.value) await loadOne(current.value.id)
   }
 
+  async function complete() {
+    current.value = await exchangesApi.complete(current.value!.id)
+  }
+  async function addReview(data: { rating: number; feedback: string }) {
+    await exchangesApi.addReview(current.value!.id, data)
+    await refresh()
+  }
+
   async function addGoal(data: GoalPayload) {
     await exchangesApi.addGoal(current.value!.id, data)
     await refresh()
@@ -48,6 +56,6 @@ export const useExchangesStore = defineStore('exchanges', () => {
 
   return {
     exchanges, current, load, loadOne, refresh,
-    addGoal, updateGoal, deleteGoal, addSession, updateSession, setSessionStatus,
+    complete, addReview, addGoal, updateGoal, deleteGoal, addSession, updateSession, setSessionStatus,
   }
 })

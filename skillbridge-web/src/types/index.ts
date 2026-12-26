@@ -45,6 +45,8 @@ export interface PublicProfile {
   bio: string | null
   offered: UserSkill[]
   wanted: UserSkill[]
+  averageRating: number
+  reviewCount: number
 }
 
 export type MatchRelation = 'NONE' | 'REQUEST_SENT' | 'REQUEST_RECEIVED'
@@ -66,6 +68,8 @@ export interface Match {
   city: string | null
   bio: string | null
   score: number
+  averageRating: number
+  reviewCount: number
   relation: MatchRelation
   theyCanTeachMe: MatchSkill[]
   iCanTeachThem: MatchSkill[]
@@ -128,8 +132,29 @@ export interface SessionItem {
   teacher: UserSummary | null
 }
 
+export interface Review {
+  id: number
+  reviewer: UserSummary
+  reviewee: UserSummary
+  rating: number
+  feedback: string | null
+  createdAt: string
+}
+
 export interface ExchangeDetail extends ExchangeSummary {
   goals: Goal[]
   sessions: SessionItem[]
+  reviews: Review[]
 }
 
+export interface UpcomingSession {
+  id: number
+  topic: string
+  scheduledAt: string
+  durationMinutes: number
+  meetingLink: string | null
+  exchangeId: number
+  partner: UserSummary
+  skill: Skill | null
+  teacher: UserSummary | null
+}

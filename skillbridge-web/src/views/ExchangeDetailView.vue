@@ -15,6 +15,8 @@ import SessionCard from '@/components/SessionCard.vue'
 import ExchangeProgress from '@/components/ExchangeProgress.vue'
 import GoalDialog from '@/components/GoalDialog.vue'
 import SessionDialog from '@/components/SessionDialog.vue'
+import ReviewDialog from '@/components/ReviewDialog.vue'
+import ReviewList from '@/components/ReviewList.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useExchangesStore } from '@/stores/exchanges'
 import { useNotify } from '@/composables/useNotify'
@@ -32,8 +34,12 @@ const exchange = computed(() => store.current)
 const active = computed(() => exchange.value?.status === 'ACTIVE')
 const loadError = ref('')
 
+const myReview = computed(() => exchange.value?.reviews.find((r) => r.reviewer.id === auth.user?.id))
+const canReview = computed(() => exchange.value?.status === 'COMPLETED' && !myReview.value)
+
 const showGoal = ref(false)
 const editingGoal = ref<Goal | null>(null)
+const showReview = ref(false)
 const showSession = ref(false)
 const editingSession = ref<SessionItem | null>(null)
 
@@ -89,6 +95,16 @@ function askDeleteGoal(g: Goal) {
   })
 }
 
+function askComplete() {
+  confirm.require({
+    header: 'Complete exchange',
+    message: 'Mark this exchange as completed? Goals and sessions can no longer be changed, and you can both write reviews.',
+    rejectProps: { label: 'Not yet', severity: 'secondary' },
+    acceptProps: { label: 'Complete exchange' },
+    accept: () => run(() => store.complete(), 'Exchange completed'),
+  })
+}
+
 function openAddSession() {
   editingSession.value = null
   showSession.value = true
@@ -131,11 +147,15 @@ function askCancelSession(s: SessionItem) {
             <span>Learning progress</span>
             <StatusTag :status="exchange.status" />
           </div>
+          <Button v-if="active" label="Complete exchange" icon="pi pi-check-circle" size="small" @click="askComplete" />
         </div>
       </template>
       <template #subtitle>Started {{ formatDate(exchange.startDate) }}</template>
       <template #content>
         <ExchangeProgress :progress="exchange.progress" show-sessions />
+        <p v-if="!active" class="mt-3 mb-0 text-sm text-surface-500">
+          This exchange is completed. Goals and sessions can no longer be changed.
+        </p>
       </template>
     </Card>
 
@@ -238,6 +258,20 @@ function askCancelSession(s: SessionItem) {
       </template>
     </Card>
 
+    <Card v-if="!active" class="mt-6">
+      <template #title>
+        <div class="flex items-center justify-between gap-3">
+          <span>Reviews</span>
+          <Button v-if="canReview" :label="`Review ${exchange.partner.name}`" icon="pi pi-star" size="small" @click="showReview = true" />
+        </div>
+      </template>
+      <template #content>
+        <p v-if="myReview" class="mt-0 mb-3 text-sm text-surface-500">You have reviewed {{ exchange.partner.name }}.</p>
+        <ReviewList :reviews="exchange.reviews" :empty="active ? 'Reviews can be written once the exchange is completed.' : 'Be the first to review your partner.'" />
+      </template>
+    </Card>
+
+    <ReviewDialog v-model:visible="showReview" :partner-name="exchange.partner.name" />
     <GoalDialog v-model:visible="showGoal" :goal="editingGoal" />
     <SessionDialog v-model:visible="showSession" :session="editingSession" />
   </template>
