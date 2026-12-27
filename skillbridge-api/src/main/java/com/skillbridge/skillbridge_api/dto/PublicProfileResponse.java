@@ -10,5 +10,7 @@ public record PublicProfileResponse(
         List<UserSkillResponse> offered,
         List<UserSkillResponse> wanted,
         double averageRating,
-        long reviewCount) {
+        long reviewCount,
+        long answerCount,
+        long acceptedAnswerCount) {
 }

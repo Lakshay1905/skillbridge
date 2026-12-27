@@ -8,6 +8,7 @@ import com.skillbridge.skillbridge_api.dto.UserSkillResponse;
 import com.skillbridge.skillbridge_api.entity.User;
 import com.skillbridge.skillbridge_api.enums.SkillType;
 import com.skillbridge.skillbridge_api.exception.ApiException;
+import com.skillbridge.skillbridge_api.repository.AnswerRepository;
 import com.skillbridge.skillbridge_api.repository.ReviewRepository;
 import com.skillbridge.skillbridge_api.repository.UserRepository;
 import com.skillbridge.skillbridge_api.repository.UserSkillRepository;
@@ -24,15 +25,17 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserSkillRepository userSkillRepository;
     private final ReviewRepository reviewRepository;
+    private final AnswerRepository answerRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository, UserSkillRepository userSkillRepository,
-                       ReviewRepository reviewRepository,
+                       ReviewRepository reviewRepository, AnswerRepository answerRepository,
                        PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.userSkillRepository = userSkillRepository;
         this.reviewRepository = reviewRepository;
+        this.answerRepository = answerRepository;
     }
 
     @Transactional
@@ -72,7 +75,8 @@ public class UserService {
         Double avg = reviewRepository.averageRatingForUser(id);
         double rounded = avg == null ? 0 : Math.round(avg * 10) / 10.0;
         return new PublicProfileResponse(user.getId(), user.getName(), user.getCity(), user.getBio(),
-                offered, wanted, rounded, reviewRepository.countByRevieweeId(id));
+                offered, wanted, rounded, reviewRepository.countByRevieweeId(id),
+                answerRepository.countByAuthorId(id), answerRepository.countByAuthorIdAndAcceptedTrue(id));
     }
 
     private User findUser(Long id) {
