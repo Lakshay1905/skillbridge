@@ -12,6 +12,7 @@ const severityMap: Record<Status, 'success' | 'info' | 'warn' | 'danger' | 'seco
   SCHEDULED: 'info',
   DONE: 'success',
   CANCELLED: 'secondary',
+  ANSWERED: 'success',
 }
 
 const props = defineProps<{ status: Status }>()

@@ -20,6 +20,7 @@ export type Status =
   | 'SCHEDULED'
   | 'DONE'
   | 'CANCELLED'
+  | 'ANSWERED'
 
 export type SkillType = 'OFFERED' | 'WANTED'
 export type ProficiencyLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT'
@@ -47,6 +48,8 @@ export interface PublicProfile {
   wanted: UserSkill[]
   averageRating: number
   reviewCount: number
+  answerCount: number
+  acceptedAnswerCount: number
 }
 
 export type MatchRelation = 'NONE' | 'REQUEST_SENT' | 'REQUEST_RECEIVED'
@@ -157,4 +160,35 @@ export interface UpcomingSession {
   partner: UserSummary
   skill: Skill | null
   teacher: UserSummary | null
+}
+
+export interface QuestionSummary {
+  id: number
+  title: string
+  excerpt: string
+  skill: Skill
+  author: UserSummary
+  createdAt: string
+  answerCount: number
+  answered: boolean
+}
+
+export interface Answer {
+  id: number
+  body: string
+  author: UserSummary
+  createdAt: string
+  votes: number
+  votedByMe: boolean
+  accepted: boolean
+}
+
+export interface QuestionDetail {
+  id: number
+  title: string
+  body: string
+  skill: Skill
+  author: UserSummary
+  createdAt: string
+  answers: Answer[]
 }
