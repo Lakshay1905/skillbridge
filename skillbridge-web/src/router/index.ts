@@ -11,6 +11,8 @@ import RequestsView from '@/views/RequestsView.vue'
 import ExchangesView from '@/views/ExchangesView.vue'
 import ExchangeDetailView from '@/views/ExchangeDetailView.vue'
 import PublicProfileView from '@/views/PublicProfileView.vue'
+import QuestionsView from '@/views/QuestionsView.vue'
+import QuestionDetailView from '@/views/QuestionDetailView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -32,6 +34,8 @@ const router = createRouter({
     { path: '/requests', name: 'requests', component: RequestsView, meta: { requiresAuth: true } },
     { path: '/exchanges', name: 'exchanges', component: ExchangesView, meta: { requiresAuth: true } },
     { path: '/exchanges/:id', name: 'exchange-detail', component: ExchangeDetailView, meta: { requiresAuth: true } },
+    { path: '/questions', name: 'questions', component: QuestionsView, meta: { requiresAuth: true } },
+    { path: '/questions/:id', name: 'question-detail', component: QuestionDetailView, meta: { requiresAuth: true } },
     { path: '/users/:id', name: 'user-profile', component: PublicProfileView, meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

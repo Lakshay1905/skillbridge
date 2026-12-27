@@ -52,6 +52,10 @@ watch(() => route.params.id, load, { immediate: true })
           </template>
           <template v-else>No reviews yet</template>
         </p>
+        <p class="mt-1 mb-0 font-medium">
+          Q&A: {{ profile.answerCount }} {{ profile.answerCount === 1 ? 'answer' : 'answers' }},
+          {{ profile.acceptedAnswerCount }} accepted
+        </p>
       </template>
     </Card>
 

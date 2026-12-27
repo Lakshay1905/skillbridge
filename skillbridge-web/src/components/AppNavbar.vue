@@ -33,6 +33,7 @@ const links = [
   { label: 'Discover', to: '/discover', icon: 'pi-search' },
   { label: 'Requests', to: '/requests', icon: 'pi-inbox' },
   { label: 'My Exchanges', to: '/exchanges', icon: 'pi-arrow-right-arrow-left' },
+  { label: 'Q&A', to: '/questions', icon: 'pi-comments' },
 ]
 
 function logout() {
